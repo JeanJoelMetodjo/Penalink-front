@@ -274,3 +274,43 @@ export const createCategorie = (data) =>
 
 export const getJournalActivite = (page = 1, search = "") =>
   fetchWithAuth(`${BASE_URL}/journal-activite/?page=${page}&search=${search}`);
+
+
+// --- Discussions ---
+
+export const getDiscussions = () =>
+  fetchWithAuth(`${BASE_URL}/discussions/`);
+
+export const createDiscussion = (sujet = "Nouvelle discussion") =>
+  fetchWithAuth(`${BASE_URL}/discussions/`, {
+    method: "POST",
+    body:   JSON.stringify({ sujet }),
+  });
+
+export const getDiscussionMessages = (id) =>
+  fetchWithAuth(`${BASE_URL}/discussions/${id}/messages/`);
+
+export const deleteDiscussion = (id) =>
+  fetchWithAuth(`${BASE_URL}/discussions/${id}/`, {
+    method: "DELETE",
+  });
+
+// --- Messages ---
+
+export const createMessage = (contenu, discussionId) =>
+  fetchWithAuth(`${BASE_URL}/messages/`, {
+    method: "POST",
+    body:   JSON.stringify({ contenu, discussion: discussionId }),
+  });
+
+
+  export const deleteMessage = (id) =>
+  fetchWithAuth(`${BASE_URL}/messages/${id}/`, {
+    method: "DELETE",
+  });
+
+  export const createAssistantMessage = (contenu, discussionId) =>
+  fetchWithAuth(`${BASE_URL}/messages/assistant/`, {
+    method: "POST",
+    body:   JSON.stringify({ contenu, discussion: discussionId }),
+  });
