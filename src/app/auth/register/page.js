@@ -113,7 +113,7 @@ export default function RegisterPage() {
                   name="nom"
                   value={form.nom}
                   onChange={handleChange}
-                  placeholder="Doe"
+                  placeholder="NOM"
                   required
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
                 />
@@ -127,7 +127,7 @@ export default function RegisterPage() {
                   name="prenom"
                   value={form.prenom}
                   onChange={handleChange}
-                  placeholder="John"
+                  placeholder="Prénom"
                   required
                   className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
                 />
