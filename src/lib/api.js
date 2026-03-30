@@ -49,37 +49,113 @@ const handleResponse = async (res, fetchFn = null) => {
 
   if (!res.ok) {
     if (data) {
-      if (data.detail) throw new Error(data.detail);
+      // Cas 1 : { detail: "..." } — messages Django bruts à remplacer
+      if (data.detail) {
+        const detailMessages = {
+          "No active account found with the given credentials":
+            "Email ou mot de passe incorrect.",
+          "Given token not valid for any token type":
+            "Session expirée. Veuillez vous reconnecter.",
+          "Token is invalid or expired":
+            "Session expirée. Veuillez vous reconnecter.",
+          "Authentication credentials were not provided":
+            "Veuillez vous connecter pour continuer.",
+          "You do not have permission to perform this action":
+            "Vous n'avez pas la permission d'effectuer cette action.",
+        };
+        throw new Error(detailMessages[data.detail] || data.detail);
+      }
+
+      // Cas 2 : { email: [...], nom: [...] } — erreurs de validation
+      const fieldLabels = {
+        email:            "Email",
+        nom:              "Nom",
+        prenom:           "Prénom",
+        mot_de_passe:     "Mot de passe",
+        password:         "Mot de passe",
+        otp:              "Code OTP",
+        contenu:          "Message",
+        titre:            "Titre",
+        description:      "Description",
+        categorie:        "Catégorie",
+        non_field_errors: "",
+      };
+
+      const fieldErrorMessages = {
+        "Un objet utilisateur avec ce champ email existe déjà.":
+          "Cette adresse e-mail est déjà utilisée.",
+        "This field may not be blank.":
+          "Ce champ ne peut pas être vide.",
+        "This field is required.":
+          "Ce champ est obligatoire.",
+        "Enter a valid email address.":
+          "Veuillez entrer une adresse e-mail valide.",
+        "Ensure this field has no more than 200 characters.":
+          "Ce champ ne doit pas dépasser 200 caractères.",
+        "This password is too short. It must contain at least 8 characters.":
+          "Le mot de passe doit contenir au moins 8 caractères.",
+        "This password is too common.":
+          "Ce mot de passe est trop courant. Choisissez-en un plus sécurisé.",
+        "This password is entirely numeric.":
+          "Le mot de passe ne peut pas être entièrement numérique.",
+      };
 
       const fieldErrors = Object.entries(data)
         .map(([field, messages]) => {
-          const msg = Array.isArray(messages) ? messages[0] : messages;
-          const labels = {
-            email:            "Email",
-            nom:              "Nom",
-            prenom:           "Prénom",
-            mot_de_passe:     "Mot de passe",
-            password:         "Mot de passe",
-            otp:              "Code OTP",
-            non_field_errors: "",
-          };
-          const label = labels[field] || field;
-          return label ? `${label} : ${msg}` : msg;
+          const msg    = Array.isArray(messages) ? messages[0] : messages;
+          const label  = fieldLabels[field] || field;
+          const cleanMsg = fieldErrorMessages[msg] || msg;
+          return label ? `${label} : ${cleanMsg}` : cleanMsg;
         })
         .join("\n");
 
       if (fieldErrors) throw new Error(fieldErrors);
-      if (data.error)   throw new Error(data.error);
+
+      // Cas 3 : { error: "..." }
+      if (data.error) {
+        const errorMessages = {
+          "Email et code requis.":
+            "Veuillez entrer votre email et le code de vérification.",
+          "Utilisateur non trouvé.":
+            "Aucun compte associé à cet email.",
+          "Code incorrect.":
+            "Le code saisi est incorrect. Veuillez réessayer.",
+          "Code expiré.":
+            "Le code a expiré. Demandez un nouveau code.",
+          "Compte déjà vérifié.":
+            "Votre compte est déjà vérifié. Connectez-vous.",
+          "Email requis.":
+            "Veuillez entrer votre adresse e-mail.",
+          "Aucun utilisateur avec cet email.":
+            "Aucun compte associé à cette adresse e-mail.",
+          "Lien invalide.":
+            "Le lien de réinitialisation est invalide.",
+          "Lien invalide ou expiré.":
+            "Le lien de réinitialisation a expiré. Faites une nouvelle demande.",
+          "Mot de passe requis":
+            "Veuillez entrer un nouveau mot de passe.",
+          "Discussion introuvable.":
+            "Cette discussion n'existe pas ou vous n'y avez pas accès.",
+          "Contenu et discussion requis.":
+            "Le message ne peut pas être vide.",
+        };
+        throw new Error(errorMessages[data.error] || data.error);
+      }
+
+      // Cas 4 : { message: "..." }
       if (data.message) throw new Error(data.message);
     }
 
+    // Cas générique selon le code HTTP
     const httpErrors = {
       400: "Les données envoyées sont invalides.",
-      401: "Session expirée. Veuillez vous reconnecter.",
+      401: "Email ou mot de passe incorrect.",
       403: "Vous n'avez pas la permission d'effectuer cette action.",
       404: "Ressource introuvable.",
       409: "Cette adresse e-mail est déjà utilisée.",
+      429: "Trop de tentatives. Veuillez réessayer plus tard.",
       500: "Erreur serveur. Veuillez réessayer plus tard.",
+      503: "Service temporairement indisponible. Veuillez réessayer.",
     };
 
     throw new Error(httpErrors[res.status] || "Une erreur est survenue.");
@@ -316,126 +392,3 @@ export const createMessage = (contenu, discussionId) =>
   });
 
 
-const handleResponse = async (res, fetchFn = null) => {
-  if (res.status === 401 && fetchFn) {
-    return refreshAndRetry(fetchFn);
-  }
-
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    if (data) {
-      // Cas 1 : { detail: "..." } — messages Django bruts à remplacer
-      if (data.detail) {
-        const detailMessages = {
-          "No active account found with the given credentials":
-            "Email ou mot de passe incorrect.",
-          "Given token not valid for any token type":
-            "Session expirée. Veuillez vous reconnecter.",
-          "Token is invalid or expired":
-            "Session expirée. Veuillez vous reconnecter.",
-          "Authentication credentials were not provided":
-            "Veuillez vous connecter pour continuer.",
-          "You do not have permission to perform this action":
-            "Vous n'avez pas la permission d'effectuer cette action.",
-        };
-        throw new Error(detailMessages[data.detail] || data.detail);
-      }
-
-      // Cas 2 : { email: [...], nom: [...] } — erreurs de validation
-      const fieldLabels = {
-        email:            "Email",
-        nom:              "Nom",
-        prenom:           "Prénom",
-        mot_de_passe:     "Mot de passe",
-        password:         "Mot de passe",
-        otp:              "Code OTP",
-        contenu:          "Message",
-        titre:            "Titre",
-        description:      "Description",
-        categorie:        "Catégorie",
-        non_field_errors: "",
-      };
-
-      const fieldErrorMessages = {
-        "Un objet utilisateur avec ce champ email existe déjà.":
-          "Cette adresse e-mail est déjà utilisée.",
-        "This field may not be blank.":
-          "Ce champ ne peut pas être vide.",
-        "This field is required.":
-          "Ce champ est obligatoire.",
-        "Enter a valid email address.":
-          "Veuillez entrer une adresse e-mail valide.",
-        "Ensure this field has no more than 200 characters.":
-          "Ce champ ne doit pas dépasser 200 caractères.",
-        "This password is too short. It must contain at least 8 characters.":
-          "Le mot de passe doit contenir au moins 8 caractères.",
-        "This password is too common.":
-          "Ce mot de passe est trop courant. Choisissez-en un plus sécurisé.",
-        "This password is entirely numeric.":
-          "Le mot de passe ne peut pas être entièrement numérique.",
-      };
-
-      const fieldErrors = Object.entries(data)
-        .map(([field, messages]) => {
-          const msg    = Array.isArray(messages) ? messages[0] : messages;
-          const label  = fieldLabels[field] || field;
-          const cleanMsg = fieldErrorMessages[msg] || msg;
-          return label ? `${label} : ${cleanMsg}` : cleanMsg;
-        })
-        .join("\n");
-
-      if (fieldErrors) throw new Error(fieldErrors);
-
-      // Cas 3 : { error: "..." }
-      if (data.error) {
-        const errorMessages = {
-          "Email et code requis.":
-            "Veuillez entrer votre email et le code de vérification.",
-          "Utilisateur non trouvé.":
-            "Aucun compte associé à cet email.",
-          "Code incorrect.":
-            "Le code saisi est incorrect. Veuillez réessayer.",
-          "Code expiré.":
-            "Le code a expiré. Demandez un nouveau code.",
-          "Compte déjà vérifié.":
-            "Votre compte est déjà vérifié. Connectez-vous.",
-          "Email requis.":
-            "Veuillez entrer votre adresse e-mail.",
-          "Aucun utilisateur avec cet email.":
-            "Aucun compte associé à cette adresse e-mail.",
-          "Lien invalide.":
-            "Le lien de réinitialisation est invalide.",
-          "Lien invalide ou expiré.":
-            "Le lien de réinitialisation a expiré. Faites une nouvelle demande.",
-          "Mot de passe requis":
-            "Veuillez entrer un nouveau mot de passe.",
-          "Discussion introuvable.":
-            "Cette discussion n'existe pas ou vous n'y avez pas accès.",
-          "Contenu et discussion requis.":
-            "Le message ne peut pas être vide.",
-        };
-        throw new Error(errorMessages[data.error] || data.error);
-      }
-
-      // Cas 4 : { message: "..." }
-      if (data.message) throw new Error(data.message);
-    }
-
-    // Cas générique selon le code HTTP
-    const httpErrors = {
-      400: "Les données envoyées sont invalides.",
-      401: "Email ou mot de passe incorrect.",
-      403: "Vous n'avez pas la permission d'effectuer cette action.",
-      404: "Ressource introuvable.",
-      409: "Cette adresse e-mail est déjà utilisée.",
-      429: "Trop de tentatives. Veuillez réessayer plus tard.",
-      500: "Erreur serveur. Veuillez réessayer plus tard.",
-      503: "Service temporairement indisponible. Veuillez réessayer.",
-    };
-
-    throw new Error(httpErrors[res.status] || "Une erreur est survenue.");
-  }
-
-  return data;
-};
