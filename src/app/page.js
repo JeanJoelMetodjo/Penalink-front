@@ -2,26 +2,9 @@ import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HomeRedirect from "@/components/ui/HomeRedirect";
+import { HomeStatsSection } from "@/components/ui/HomeStats";
 
-async function getStats() {
-  try {
-    const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-    const [documents, casPratiques] = await Promise.all([
-      fetch(`${BASE_URL}/documents/`, { cache: "no-store" }).then((r) => r.json()),
-      fetch(`${BASE_URL}/caspratiques/`, { cache: "no-store" }).then((r) => r.json()),
-    ]);
-    return {
-      documents:    documents.count    || 0,
-      casPratiques: casPratiques.count || 0,
-    };
-  } catch {
-    return { documents: 0, casPratiques: 0 };
-  }
-}
-
-export default async function HomePage() {
-  const stats = await getStats();
-
+export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       <HomeRedirect />
@@ -29,9 +12,7 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="relative pt-24 pb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-green-50 via-white to-white" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-green-100 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-green-50 rounded-full blur-3xl opacity-60" />
+        <div className="absolute inset-0 bg-gray-50" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -43,7 +24,7 @@ export default async function HomePage() {
                 Plateforme juridique béninoise
               </span>
 
-              <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 leading-tight mb-6">
+              <h1 className="font-serif text-4xl sm:text-5xl font-bold text-gray-900 leading-tight mb-6">
                 Comprenez vos droits,{" "}
                 <span className="text-green-600">protégez-vous</span>
               </h1>
@@ -97,15 +78,6 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              {/* Badges flottants */}
-              <div className="absolute -top-4 -right-4 bg-white rounded-xl shadow-lg border border-gray-100 px-4 py-2">
-                <p className="text-xs font-semibold text-gray-900">{stats.documents} documents</p>
-                <p className="text-xs text-gray-500">disponibles</p>
-              </div>
-              <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-lg border border-gray-100 px-4 py-2">
-                <p className="text-xs font-semibold text-gray-900">Droit pénal béninois</p>
-                <p className="text-xs text-gray-500">Code pénal 2018</p>
-              </div>
             </div>
           </div>
         </div>
@@ -115,7 +87,7 @@ export default async function HomePage() {
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="font-serif text-3xl font-bold text-gray-900 mb-4">
               Tout ce dont vous avez besoin
             </h2>
             <p className="text-gray-500 max-w-xl mx-auto">
@@ -149,7 +121,7 @@ export default async function HomePage() {
                 ),
                 title:       "Documentation juridique",
                 description: "Accès simplifié aux lois, codes et règlements en vigueur au Bénin. Téléchargez les documents officiels.",
-                href:        "/auth/login",
+                href:        "/documentation",
                 cta:         "Voir les documents",
               },
               {
@@ -162,7 +134,7 @@ export default async function HomePage() {
                 ),
                 title:       "Cas pratiques",
                 description: "Explorez des scénarios juridiques réalistes en droit pénal et comprenez les conséquences légales.",
-                href:        "/auth/login",
+                href:        "/cas-pratiques",
                 cta:         "Explorer les cas",
               },
             ].map((feature, i) => (
@@ -189,23 +161,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
-            {[
-              { value: stats.documents,    label: "Documents juridiques" },
-              { value: stats.casPratiques, label: "Cas pratiques" },
-              { value: "24/7",             label: "Disponibilité" },
-            ].map((stat, i) => (
-              <div key={i}>
-                <p className="text-3xl font-bold text-green-600 mb-1">{stat.value}</p>
-                <p className="text-sm text-gray-500">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Stats — chargées côté client */}
+      <HomeStatsSection />
 
       <Footer />
     </div>

@@ -1,7 +1,8 @@
-import { Geist } from "next/font/google";
+import { Geist, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"] });
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
 
 export const metadata = {
   title       : "PENALINK — Plateforme Juridique Béninoise",
@@ -11,7 +12,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr">
-      <body className={geist.className}>
+      <body className={`${geist.variable} ${playfair.variable} font-sans`}>
         {children}
       </body>
     </html>

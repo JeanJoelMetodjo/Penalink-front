@@ -231,7 +231,7 @@ export const passwordResetConfirm = (uidb64, token, mot_de_passe) =>
 // --- Documents ---
 
 const fetchPublic = (url) =>
-  fetch(url, { headers: { "Content-Type": "application/json" } })
+  fetch(url)
     .then((res) => handleResponse(res));
 
 // export const getDocuments = (page = 1, search = "", categorie = "") => {
@@ -255,7 +255,10 @@ export const downloadDocument = async (id) => {
   const doc = await getDocument(id);
 
   if (doc.url_finale) {
-    window.open(doc.url_finale, "_blank");
+    const url = doc.url_finale.startsWith("http")
+      ? doc.url_finale
+      : `${new URL(BASE_URL).origin}${doc.url_finale}`;
+    window.open(url, "_blank");
     return { type: "external" };
   }
 

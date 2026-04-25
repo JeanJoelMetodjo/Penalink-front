@@ -169,7 +169,7 @@ function UserDashboard({ user, stats, documents, casPratiques, docsRef, casRef, 
                 { label: "Documents disponibles", value: stats.documents,    color: "text-green-600"  },
                 { label: "Cas pratiques",          value: stats.casPratiques, color: "text-blue-600"   },
                 { label: "Disponibilité",          value: "24h/24",           color: "text-purple-600" },
-                { label: "Code pénal béninois",    value: "2018",             color: "text-orange-600" },
+                { label: "Assistance juridique",   value: "IA",               color: "text-green-700"  },
               ].map((stat, i) => (
                 <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
                   <p className={`text-2xl font-bold mb-1 ${stat.color}`}>{stat.value}</p>
